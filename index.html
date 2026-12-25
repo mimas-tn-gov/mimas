@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dispatch Details</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f6f6;
+            color: #1d2939;
+        }
+
+        nav {
+            min-height: 78px;
+            padding: 8px 24px;
+            color: #fff;
+            background: linear-gradient(90deg, #203e86, #172a5d 50%, #101a32);
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            min-height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            margin: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .state-seal {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+        }
+
+        .brand-copy {
+            line-height: 1.3;
+        }
+
+        .department {
+            margin: 0 0 3px;
+            color: #91baff;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .brand-title {
+            margin: 0;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .brand-subtitle {
+            margin: 2px 0 0;
+            color: #d3ddf1;
+            font-size: 11px;
+        }
+
+        .portal-badge {
+            flex: 0 0 auto;
+            padding: 9px 16px;
+            border: 1px solid #ffffff3d;
+            border-radius: 24px;
+            background: #ffffff12;
+            color: #f3f6ff;
+            font-size: 12px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 9px 24px 24px;
+        }
+
+    
+
+        .banner {
+            position: relative;
+            min-height: 169px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px 24px;
+            color: white;
+            background: linear-gradient(110deg, #df7900, #b94e08);
+            border-radius: 12px;
+            box-shadow: 0 4px 10px #1720331a;
+        }
+
+        .banner.active {
+            background: linear-gradient(110deg, #078a65, #006b4e);
+        }
+
+        .banner.expired {
+            background: linear-gradient(110deg, #df7900, #b94e08);
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 24px;
+            background: #ffffff3d;
+            font-weight: 700;
+        }
+
+        .banner.active .status-pill {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .banner.expired .status-pill {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .verified {
+            margin: 8px 0 23px;
+            font-size: 13px;
+        }
+
+        .slip-label {
+            margin: 0 0 3px 96px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .slip-number {
+            margin: 0;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .expiry {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0 0;
+            padding: 11px 16px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 2px 8px #003d2d33;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .banner.expired .expiry {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: #ca4c17;
+            box-shadow: 0 2px 6px #73290033;
+        }
+
+        .expiry-dot {
+            width: 9px;
+            height: 9px;
+            min-width: 9px;
+            border-radius: 50%;
+            background: #3ccc79;
+            box-shadow: 0 0 0 2.5px rgba(42, 221, 111, 0.5);
+        }
+
+        .banner.expired .expiry-dot {
+            background: #ff7584;
+            box-shadow: 0 0 0 2.5px rgba(255, 117, 132, 0.28);
+            animation: none;
+        }
+
+        .expiry-dot {
+            animation: expiryPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes expiryPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 2.5px rgba(67, 221, 119, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 0 4.5px rgba(94, 240, 131, 0.25);
+            }
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .card {
+            min-height: 77px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 20px;
+            background: #fff;
+            border: 1px solid #dce4ef;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px #1720330a;
+        }
+
+        .card-icon {
+            font-size: 25px;
+        }
+
+        .card small {
+            display: block;
+            margin-bottom: 4px;
+            color: #667085;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .card b {
+            color: #101828;
+            font-size: 16px;
+        }
+
+        .card .accent {
+            color: #155eef;
+        }
+
+        .card .orange {
+            color: #dd7900;
+        }
+
+        details {
+            margin: 0 0 14px;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #dce4ef;
+            border-radius: 11px;
+            box-shadow: 0 2px 5px #1720330a;
+        }
+
+        details[open] {
+            border-color: #86b7ff;
+            box-shadow: 0 5px 15px #1c4f8d12;
+        }
+
+        summary {
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 20px;
+            cursor: pointer;
+            list-style: none;
+            font-weight: 700;
+        }
+
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details[open] summary {
+            background: #f4f8ff;
+            border-bottom: 1px solid #e4ecf8;
+        }
+
+        .toggle-icon {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #526581;
+        }
+
+        .toggle-icon svg {
+            width: 16px;
+            height: 16px;
+            transition: transform .18s ease;
+        }
+
+        details[open] .toggle-icon {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        details[open] .toggle-icon svg {
+            transform: rotate(180deg);
+        }
+
+        .section-title {
+            margin-right: auto;
+        }
+
+        .view-hint {
+            padding: 5px 10px;
+            border-radius: 16px;
+            background: #f1f5f9;
+            color: #526581;
+            font-size: 12px;
+            font-weight: 400;
+            white-space: nowrap;
+        }
+
+        details[open] .view-hint {
+            display: none;
+        }
+
+        .rows {
+            padding: 18px 20px 20px;
+        }
+
+        .row {
+            min-height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 8px 0;
+            border-bottom: 1px dotted #e6eaf0;
+        }
+
+        .row:last-child {
+            border-bottom: 0;
+        }
+
+        .row-label {
+            color: #526581;
+        }
+
+        .row-value {
+            color: #101828;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .row-value.empty {
+            color: #98a2b3;
+            min-width: 20px;
+        }
+
+        .row-value.highlight {
+            padding: 5px 9px;
+            border: 1px solid #ffdc72;
+            border-radius: 4px;
+            background: #fff4c2;
+            color: #a64b00;
+            font-weight: 700;
+        }
+
+        .row-value.quantity {
+            padding: 4px 9px;
+            border-radius: 4px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+
+        .row-value.yes {
+            padding: 4px 10px;
+            border-radius: 16px;
+            background: #dcfce7;
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .row-value.start-time {
+            color: #00a94f;
+            font-weight: 700;
+        }
+
+        .row-value.expiry-time {
+            color: #ff3158;
+            font-weight: 700;
+        }
+
+        .route-panel,
+        .record-panel {
+            margin: 22px 0 14px;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #dce4ef;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #1720330d;
+        }
+
+        .route-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            padding: 16px 20px;
+            border-bottom: 1px solid #edf0f5;
+            color: #101828;
+            font-size: 23px;
+            font-weight: 600;
+        }
+
+        .route-content {
+            padding: 18px 20px;
+        }
+
+        .route-map {
+            width: 100%;
+            aspect-ratio: 1.48;
+            border: 1px solid #dce4ef;
+            border-radius: 9px;
+            background: #e6f4e8;
+        }
+
+        .route-legend {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            color: #344054;
+            font-size: 14px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-marker {
+            width: 20px;
+            height: 20px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .legend-start {
+            background: #22a447;
+        }
+
+        .legend-end {
+            background: #e6374e;
+        }
+
+        .route-note {
+            margin: 10px 0 0;
+            color: #667085;
+            font-size: 12px;
+        }
+
+        .record-content {
+            min-height: 170px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 22px 24px;
+        }
+
+        .record-time {
+            align-self: flex-start;
+            padding: 9px 14px;
+            border: 1px solid #dce4ef;
+            border-radius: 24px;
+            background: #f1f5f9;
+            color: #344054;
+            font-size: 13px;
+        }
+
+        .signature-label {
+            margin: 50px 0 0;
+            color: #526581;
+            font-size: 13px;
+        }
+
+        .signature-empty {
+            color: #98a2b3;
+        }
+
+        /* Tablet and mobile */
+        @media (max-width: 760px) {
+            nav {
+                padding: 12px 16px;
+            }
+
+            .nav-inner {
+                align-items: flex-start;
+            }
+
+            .brand {
+                gap: 12px;
+            }
+
+            .brand-title {
+                font-size: 16px;
+            }
+
+            /* Hide portal badge on mobile */
+            .portal-badge {
+                display: none;
+            }
+
+            main {
+                padding: 12px;
+            }
+
+            .banner {
+                min-height: unset;
+                flex-direction: column;
+                padding: 16px;
+            }
+
+            .expiry {
+                position: absolute;
+                top: 16px;
+                right: 16px;
+                align-self: auto;
+                margin: 0;
+                padding: 9px 12px;
+                gap: 8px;
+                font-size: 12px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin: 16px 0;
+            }
+
+            .card {
+                gap: 10px;
+                padding: 12px;
+            }
+
+            .card b {
+                font-size: 14px;
+            }
+
+            .slip-label {
+                margin-left: 0;
+            }
+
+            .row {
+                align-items: flex-start;
+            }
+
+            .route-heading {
+                font-size: 20px;
+            }
+
+            .route-content {
+                padding: 14px;
+            }
+
+            .record-content {
+                min-height: 160px;
+                padding: 18px;
+            }
+        }
+
+        /* Small mobile */
+        @media (max-width: 430px) {
+            nav {
+                padding: 12px;
+            }
+
+            .nav-inner {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .state-seal {
+                width: 40px;
+                height: 40px;
+            }
+
+            .department {
+                font-size: 10px;
+                letter-spacing: .6px;
+            }
+
+            .brand-title {
+                font-size: 14px;
+            }
+
+            .brand-subtitle {
+                font-size: 10px;
+            }
+
+            .portal-badge {
+                display: none;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                align-items: center;
+                flex-direction: row;
+                gap: 15px;
+                padding: 14px 20px;
+            }
+
+            .card-icon {
+                width: 45px;
+                flex: 0 0 45px;
+                text-align: center;
+            }
+
+            summary {
+                padding: 12px;
+            }
+
+            .rows {
+                padding: 14px 18px 18px;
+            }
+
+            .row {
+                min-height: 64px;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: center;
+                gap: 4px;
+                padding: 10px 0;
+                font-size: 13px;
+            }
+
+            .row-value {
+                text-align: right;
+            }
+
+            .row-value.highlight,
+            .row-value.quantity,
+            .row-value.yes {
+                align-self: flex-end;
+            }
+
+            .row-value.start-time,
+            .row-value.expiry-time {
+                align-self: flex-end;
+            }
+
+            .route-heading {
+                padding: 14px 16px;
+            }
+
+            .route-legend {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="nav-inner">
+            <div class="brand">
+                <img src="tnlogo.png" alt="Tamil Nadu Emblem" class="state-seal" />
+                <div class="brand-copy">
+                    <p class="department">DEPARTMENT OF GEOLOGY &amp; MINING</p>
+                    <h1 class="brand-title">MINES &amp; MINERALS DISPATCH VERIFICATION</h1>
+                    <p class="brand-subtitle">GOVERNMENT OF TAMIL NADU</p>
+                </div>
+            </div>
+            <span class="portal-badge">Official Public Verification Portal</span>
+        </div>
+    </nav>
+    <main>
+        <header class="banner" id="banner">
+            <div>
+                <span class="status-pill" id="dispatch-status">Dispatch</span>
+                <p class="verified">✓ Digitally Verified Record</p>
+                <p class="expiry" id="expiry"><span class="expiry-dot"></span>⏱️<span id="expiry-text"></span></p>
+                <p class="slip-label">DISPATCH SLIP NO:</p>
+                <h1 class="slip-number" id="slip-number"></h1>
+            </div>
+        </header>
+        <section class="cards" id="cards" aria-label="Dispatch summary"></section>
+        <section id="sections" aria-label="Dispatch details"></section>
+        <section class="route-panel" aria-labelledby="route-heading">
+            <h2 class="route-heading" id="route-heading"><span aria-hidden="true">🗺️</span> Selected Route</h2>
+            <div class="route-content">
+                <div class="route-map-container">
+    <div class="route-map-container">
+    <img
+        id="routeMapImage"
+        class="route-map"
+        alt="Dispatch route map"
+        style="width:100%; height:470px; object-fit:cover;"
+    />
+</div>
+</div>
+                <div class="route-legend">
+                    <span class="legend-item"><span class="legend-marker legend-start">S</span><span>Start</span></span>
+                    <span class="legend-item"><span class="legend-marker legend-end">E</span><span>End(destination)</span></span>
+                </div>
+               
+            </div>
+        </section>
+        <section class="record-panel" aria-label="Record preview and signature">
+            <div class="record-content">
+                <span class="record-time" id="record-time"></span>
+                <p class="signature-label">Assistant Director Signature &amp; Seal </p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let data = {};
+
+const $ = id => document.getElementById(id);
+
+const value = key =>
+    data[key] === null || data[key] === undefined
+        ? "—"
+        : String(data[key]);
+
+const countdownStartedAt = Date.now();
+
+async function getUrlData() {
+
+    const params = new URLSearchParams(window.location.search);
+
+    // GZIP compressed data
+    const compressedData = params.get("d");
+
+    if (compressedData) {
+
+        // Remove any whitespace or newline characters
+        const cleanData = compressedData.trim();
+
+        // Base64 URL decode
+        const binary = Uint8Array.from(
+            atob(
+                cleanData.replace(/-/g, "+").replace(/_/g, "/") +
+                "=".repeat((4 - cleanData.length % 4) % 4)
+            ),
+            c => c.charCodeAt(0)
+        );
+
+        // GZIP decompress
+        const decompressedStream = new Blob([binary])
+            .stream()
+            .pipeThrough(new DecompressionStream("gzip"));
+
+        const jsonText = await new Response(decompressedStream).text();
+
+        // Parse original JSON
+        const parsed = JSON.parse(jsonText);
+
+        console.log("Decompressed dispatch data:", parsed);
+        
+
+        return parsed;
+    }
+
+    // Support old URLs
+    const json = params.get("data") || params.get("dispatch");
+
+    if (json !== null) {
+
+        const parsed = JSON.parse(json);
+
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw new Error("URL data must be a JSON object.");
+        }
+
+        return parsed;
+    }
+
+    return null;
+}
+
+async function loadDispatchData() {
+
+    try {
+
+        const urlData = await getUrlData();
+
+        if (!urlData) {
+            throw new Error("No dispatch data found in URL");
+        }
+
+        // Populate dispatch fields
+        Object.keys(urlData).forEach(key => {
+
+            const element = document.getElementById(key);
+
+            if (element && key !== "mapImage") {
+                element.value = urlData[key] ?? "";
+            }
+
+        });
+
+        // Display Google route map
+        const mapElement = document.getElementById("routeMapImage");
+
+        if (mapElement && urlData.mapImage) {
+            mapElement.src = urlData.mapImage;
+            mapElement.style.display = "block";
+        }
+
+        console.log("Dispatch data loaded successfully", urlData);
+
+    } catch (error) {
+        
+    }
+}
+
+
+loadDispatchData();
+
+        function el(tag, text, cls) {
+            const node = document.createElement(tag);
+            if (text !== undefined) node.textContent = text;
+            if (cls) node.className = cls;
+            return node;
+        }
+
+        function makeRow(label, key, highlight) { 
+            const row = el("div", undefined, "row");
+            row.append(el("span", label, "row-label"));
+            const text = value(key);
+            const styles = {
+                quantityInMT: " quantity",
+                withinTamilNadu: text.toLowerCase() === "yes" ? " yes" : "",
+                travellingDate: " start-time",
+                requiredTime: " expiry-time"
+            };
+            const valueNode = el("span", text || "—", `row-value${text ? "" : " empty"}${highlight ? " highlight" : ""}${styles[key] || ""}`);
+            row.append(valueNode);
+            return row;
+        }
+
+        function getExpiryDate() {
+            const duration = String(data.requiredTime || "").match(/(\d+)\s*hrs?\s*(\d+)\s*mins?/i);
+            if (!duration) return null;
+            const durationMs = (Number(duration[1]) * 60 + Number(duration[2])) * 60 * 1000;
+            return new Date(countdownStartedAt + durationMs);
+        }
+
+        function tick() {
+            const expiry = getExpiryDate();
+            if (!expiry || Number.isNaN(expiry.getTime())) {
+                $("dispatch-status").textContent = "Dispatch";
+                $("expiry-text").textContent = "Expiry time unavailable";
+                $("banner").classList.remove("active", "expired");
+                return;
+            }
+            const remaining = expiry.getTime() - Date.now();
+            const seconds = Math.ceil(Math.abs(remaining) / 1000);
+            const days = Math.floor(seconds / 86400);
+            const hours = Math.floor(seconds / 3600) % 24;
+            const minutes = Math.floor(seconds / 60) % 60;
+            const secs = seconds % 60;
+            const countdown = [
+                ...(days ? [`${days}d`] : []),
+                ...(hours || days ? [`${hours}h`] : []),
+                ...(minutes || hours || days ? [`${minutes}m`] : []),
+                `${secs}s`
+            ].join(" ");
+            const active = remaining > 0;
+            $("banner").classList.toggle("active", active);
+            $("banner").classList.toggle("expired", !active);
+            $("dispatch-status").textContent = active ? "Active Dispatch" : "Expired Dispatch";
+            $("expiry-text").textContent = active ? `${countdown} left` : `Expired ${countdown} ago`;
+        }
+
+        function render() {
+            $("banner").classList.remove("active", "expired");
+            $("slip-number").textContent = value("dispatchSlipNumber");
+            $("record-time").textContent = `🕒 Verification Checked: ${new Date().toLocaleString([], {
+                year: "numeric",
+                month: "numeric",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true
+            }).replace(/am|pm/i, m => m.toUpperCase())}`;
+            const summaries = [
+                ["⛰️", "Mineral Dispatched", "mineralName", "", value("mineralName")],
+                ["⚖️", "Dispatched Quantity", "quantityInMT", " MT", `${Number(data.quantityInMT).toFixed(2)} MT`],
+                ["🚚", "Vehicle Number", "vehicleNumber", "", value("vehicleNumber")],
+                ["📍", "Distance & Duration", "totalDistanceInKms", "", `${value("totalDistanceInKms")} Kms (${value("requiredTime").split(" (")[0]})`]
+            ];
+            $("cards").replaceChildren(...summaries.map(([icon, label, key, suffix, display], index) => {
+                const card = el("article", undefined, "card");
+                card.append(el("span", icon, "card-icon"));
+                const copy = el("div");
+                copy.append(el("small", label));
+                copy.append(el("b", display || `${value(key)}${suffix}`, index === 1 ? "accent" : index === 2 ? "orange" : ""));
+                card.append(copy);
+                return card;
+            }));
+
+            const groups = [
+                ["🚚", "Vehicle & Transport Details", [
+                    ["Vehicle Registration", "vehicleNumber", true],
+                    ["Vehicle Type", "vehicleType"],
+                    ["Driver Name", "driverName"],
+                    ["Driver Phone", "driverPhoneNumber"],
+                    ["Driver License No", "driverLicenseNumber"],
+                    ["Travel Via Route", "via"],
+                    ["Dispatch Start Time", "travellingDate"],
+                    ["Dispatch Expiry Time", "requiredTime"]
+                ]],
+                ["⛰️", "Mineral & Consignee Details", [
+                    ["Mineral Name", "mineralName"],
+                    ["Dispatched Quantity (MT)", "quantityInMT"],
+                    ["Delivered To", "deliveredTo"],
+                    ["Destination Address", "destinationAddress"],
+                    ["Total Distance (Kms)", "totalDistanceInKms"],
+                    ["Within Tamil Nadu", "withinTamilNadu"]
+                ]],
+                ["📜", "Permit Credentials", [
+                    ["HSN Code", "hsnCode"],
+                    ["Bulk Permit Number", "bulkPermitNumber"],
+                    ["Dispatch Slip Number", "dispatchSlipNumber"],
+                    ["Date & Time of Dispatch", "dateTimeOfDispatch"],
+                    ["Order Reference", "orderReference"],
+                    ["Classification", "classification"],
+                    ["Lease Period", "leasePeriod"]
+                ]],
+                ["🏢", "Lessee & Mine Details", [
+                    ["Lease Name", "leaseNameAndAddress"],
+                    ["Lease ID", "leaseId"],
+                    ["Mine Code", "mineCode"],
+                    ["District", "districtName"],
+                    ["Taluk", "talukName"],
+                    ["Village", "village"],
+                    ["Survey Number", "surveyNumber"],
+                    ["Extent", "extent"],
+                    ["Head Office Address", "headOfficeAddress"],
+                    ["Branch Office Address", "branchOfficeAddress"],
+                    ["Lessee Authorized Person", "lesseeAuthorizedPersonName"],
+                    ["Driver Signature", "driverSignature"],
+                    ["Authorized Person Signature", "authorizedPersonSignature"],
+                    ["Assistant Director Signature", "assistantDirectorSignature"]
+                ]]
+            ];
+
+            const sections = $("sections");
+            sections.replaceChildren(...groups.map(([icon, title, rows]) => {
+                const box = el("details");
+                const summary = el("summary");
+                summary.append(el("span", `${icon} ${title}`, "section-title"), el("span", "Click to View", "view-hint"));
+                const toggleIcon = el("span", undefined, "toggle-icon");
+                toggleIcon.setAttribute("aria-hidden", "true");
+                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("viewBox", "0 0 24 24");
+                svg.setAttribute("fill", "none");
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", "m6 9 6 6 6-6");
+                path.setAttribute("stroke", "currentColor");
+                path.setAttribute("stroke-width", "2.5");
+                path.setAttribute("stroke-linecap", "round");
+                path.setAttribute("stroke-linejoin", "round");
+                svg.append(path);
+                toggleIcon.append(svg);
+                summary.append(toggleIcon);
+                box.append(summary);
+                const list = el("div", undefined, "rows");
+                rows.forEach(([label, key, highlight]) => list.append(makeRow(label, key, highlight)));
+                box.append(list);
+                box.addEventListener("toggle", () => {
+                    if (!box.open) return;
+                    sections.querySelectorAll("details[open]").forEach(openBox => {
+                        if (openBox !== box) openBox.open = false;
+                    });
+                });
+                return box;
+            }));
+            tick();
+        }
+
+        try {
+            getUrlData().then(urlData => {
+    if (urlData) data = urlData;
+
+    render();
+    setInterval(tick, 1000);
+
+}).catch(error => {
+   
+});
+            if (urlData) data = { ...data, ...urlData };
+        } catch (error) {
+            data = {};
+           
+        }
+        render();
+        setInterval(tick, 1000);
+    </script>
+</body>
+
+</html>
