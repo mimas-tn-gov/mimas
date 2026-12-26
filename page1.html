@@ -941,7 +941,7 @@ function tick() {
 
         function render() {
             $("banner").classList.remove("active", "expired");
-            $("slip-number").textContent = value("dispatchSlipNumber");
+            $("slip-number").textContent = value("i");
             $("record-time").textContent = `🕒 Verification Checked: ${new Date().toLocaleString([], {
                 year: "numeric",
                 month: "numeric",
