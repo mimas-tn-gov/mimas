@@ -794,7 +794,8 @@ async function getUrlData() {
         "g",
         "h",
         "i",
-        "j"
+        "j",
+        "k"
     ];
 
     const filteredData = {};
@@ -838,7 +839,6 @@ const defaultData = {
     vehicleType: "Tarus 18",
 
     travellingDate: null,
-    requiredTime: "3 hr 43 mins (27-12-2026 3:12 am)",
 
     quantityInMT: "36.0",
 
@@ -868,39 +868,77 @@ const defaultData = {
             return row;
         }
 
-        function getExpiryDate() {
-            const duration = String(data.requiredTime || "").match(/(\d+)\s*hrs?\s*(\d+)\s*mins?/i);
-            if (!duration) return null;
-            const durationMs = (Number(duration[1]) * 60 + Number(duration[2])) * 60 * 1000;
-            return new Date(countdownStartedAt + durationMs);
-        }
+       function getExpiryDate() {
+    const startTime = data.g;
 
-        function tick() {
-            const expiry = getExpiryDate();
-            if (!expiry || Number.isNaN(expiry.getTime())) {
-                $("dispatch-status").textContent = "Dispatch";
-                $("expiry-text").textContent = "Expiry time unavailable";
-                $("banner").classList.remove("active", "expired");
-                return;
-            }
-            const remaining = expiry.getTime() - Date.now();
-            const seconds = Math.ceil(Math.abs(remaining) / 1000);
-            const days = Math.floor(seconds / 86400);
-            const hours = Math.floor(seconds / 3600) % 24;
-            const minutes = Math.floor(seconds / 60) % 60;
-            const secs = seconds % 60;
-            const countdown = [
-                ...(days ? [`${days}d`] : []),
-                ...(hours || days ? [`${hours}h`] : []),
-                ...(minutes || hours || days ? [`${minutes}m`] : []),
-                `${secs}s`
-            ].join(" ");
-            const active = remaining > 0;
-            $("banner").classList.toggle("active", active);
-            $("banner").classList.toggle("expired", !active);
-            $("dispatch-status").textContent = active ? "Active Dispatch" : "Expired Dispatch";
-            $("expiry-text").textContent = active ? `${countdown} left` : `Expired ${countdown} ago`;
-        }
+    if (!startTime) return null;
+
+    // Format: 27-12-2026 02:16:37 AM
+    const match = startTime.match(
+        /^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s*(AM|PM)$/i
+    );
+
+    if (!match) return null;
+
+    const [, day, month, year, hour, minute, second, period] = match;
+
+    let hours = Number(hour);
+
+    if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
+    if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+
+    // Local browser time
+    const dispatchStart = new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day),
+        hours,
+        Number(minute),
+        Number(second)
+    );
+
+    // Expiry = dispatch start + 6 hours
+    return new Date(dispatchStart.getTime() + 6 * 60 * 60 * 1000);
+}
+
+
+function tick() {
+    const expiry = getExpiryDate();
+
+    if (!expiry || Number.isNaN(expiry.getTime())) {
+        $("dispatch-status").textContent = "Dispatch";
+        $("expiry-text").textContent = "Expiry time unavailable";
+        $("banner").classList.remove("active", "expired");
+        return;
+    }
+
+    const remaining = expiry.getTime() - Date.now();
+
+    const seconds = Math.floor(Math.abs(remaining) / 1000);
+
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    const countdown = [
+        ...(days ? [`${days}d`] : []),
+        `${hours}h`,
+        `${minutes}m`,
+        `${secs}s`
+    ].join(" ");
+
+    const active = remaining > 0;
+
+    $("banner").classList.toggle("active", active);
+    $("banner").classList.toggle("expired", !active);
+
+    $("dispatch-status").textContent =
+        active ? "Active Dispatch" : "Expired Dispatch";
+
+    $("expiry-text").textContent =
+        active ? `${countdown} left` : `Expired ${countdown} ago`;
+}
 
         function render() {
             $("banner").classList.remove("active", "expired");
@@ -916,8 +954,8 @@ const defaultData = {
             const summaries = [
                 ["⛰️", "Mineral Dispatched", "mineralName", "Earth", value("mineralName")],
                 ["⚖️", "Dispatched Quantity", "quantityInMT", " MT", `${Number(data.quantityInMT).toFixed(2)} MT`],
-                ["🚚", "Vehicle Number", "vehicleNumber", "", value("vehicleNumber")],
-                ["📍", "Distance & Duration", "totalDistanceInKms", "", `${value("totalDistanceInKms")} Kms (${value("requiredTime").split(" (")[0]})`]
+                ["🚚", "Vehicle Number", "e", "", value("e")],
+                ["📍", "Distance & Duration", "totalDistanceInKms", "", `${value("h")} Kms (${value("k").split(" (")[0]})`]
             ];
             $("cards").replaceChildren(...summaries.map(([icon, label, key, suffix, display], index) => {
                 const card = el("article", undefined, "card");
@@ -937,8 +975,8 @@ const defaultData = {
                     ["Driver Phone", "d"],
                     ["Driver License No", "c"],
                     ["Travel Via Route", "b"],
-                    ["Dispatch Start Time", "travellingDate"],
-                    ["Dispatch Expiry Time", "requiredTime"]
+                    ["Dispatch Start Time", "g"],
+                    ["Dispatch Expiry Time", "k"]
                 ]],
                 ["⛰️", "Mineral & Consignee Details", [
                     ["Mineral Name", "mineralName"],
