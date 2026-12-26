@@ -931,12 +931,12 @@ const defaultData = {
 
             const groups = [
                 ["🚚", "Vehicle & Transport Details", [
-                    ["Vehicle Registration", "vehicleNumber", true],
+                    ["Vehicle Registration", "e", true],
                     ["Vehicle Type", "vehicleType"],
-                    ["Driver Name", "driverName"],
-                    ["Driver Phone", "driverPhoneNumber"],
-                    ["Driver License No", "driverLicenseNumber"],
-                    ["Travel Via Route", "via"],
+                    ["Driver Name", "a"],
+                    ["Driver Phone", "d"],
+                    ["Driver License No", "c"],
+                    ["Travel Via Route", "b"],
                     ["Dispatch Start Time", "travellingDate"],
                     ["Dispatch Expiry Time", "requiredTime"]
                 ]],
@@ -944,15 +944,15 @@ const defaultData = {
                     ["Mineral Name", "mineralName"],
                     ["Dispatched Quantity (MT)", "quantityInMT"],
                     ["Delivered To", "deliveredTo"],
-                    ["Destination Address", "destinationAddress"],
-                    ["Total Distance (Kms)", "totalDistanceInKms"],
+                    ["Destination Address", "f"],
+                    ["Total Distance (Kms)", "h"],
                     ["Within Tamil Nadu", "withinTamilNadu"]
                 ]],
                 ["📜", "Permit Credentials", [
                     ["HSN Code", "hsnCode"],
                     ["Bulk Permit Number", "bulkPermitNumber"],
-                    ["Dispatch Slip Number", "dispatchSlipNumber"],
-                    ["Date & Time of Dispatch", "dateTimeOfDispatch"],
+                    ["Dispatch Slip Number", "i"],
+                    ["Date & Time of Dispatch", "g"],
                     ["Order Reference", "orderReference"],
                     ["Classification", "classification"],
                     ["Lease Period", "leasePeriod"]
@@ -1026,8 +1026,8 @@ const defaultData = {
         // Display Google route map
         const mapElement = $("routeMapImage");
 
-        if (mapElement && urlData.mapImage) {
-            mapElement.src = urlData.mapImage;
+        if (mapElement && urlData.j) {
+            mapElement.src = urlData.j;
             mapElement.style.display = "block";
         }
 
