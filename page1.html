@@ -869,10 +869,11 @@ const defaultData = {
 
        function getExpiryDate() {
     const startTime = data.g;
+    const requiredTime = data.k;
 
-    if (!startTime) return null;
+    if (!startTime || !requiredTime) return null;
 
-    // Format: 27-12-2026 02:16:37 AM
+    // Parse dispatch date
     const match = startTime.match(
         /^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s*(AM|PM)$/i
     );
@@ -886,7 +887,6 @@ const defaultData = {
     if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
     if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
 
-    // Local browser time
     const dispatchStart = new Date(
         Number(year),
         Number(month) - 1,
@@ -896,8 +896,21 @@ const defaultData = {
         Number(second)
     );
 
-    // Expiry = dispatch start + 6 hours
-    return new Date(dispatchStart.getTime() + 1 * 60 * 60 * 1000);
+    // Parse requiredTime (example: 6 hr 43 mins)
+    const timeMatch = requiredTime.match(
+        /(\d+)\s*hr(?:s)?\s*(?:(\d+)\s*mins?)?/i
+    );
+
+    if (!timeMatch) return null;
+
+    const requiredHours = Number(timeMatch[1]) || 0;
+    const requiredMinutes = Number(timeMatch[2]) || 0;
+
+    // Calculate dynamic expiry
+    const totalMilliseconds =
+        (requiredHours * 60 + requiredMinutes) * 60 * 1000;
+
+    return new Date(dispatchStart.getTime() + totalMilliseconds);
 }
 
 
