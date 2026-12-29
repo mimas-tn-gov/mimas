@@ -843,15 +843,21 @@ function makeRow(label, key, highlight) {
 
 function getExpiryDate() {
     const startTime = data.dateTimeOfDispatch;
-    if (!startTime) return null;
+    const requiredTime = data.requiredTime;
 
+    if (!startTime || !requiredTime) return null;
+
+    // Parse dispatch date
     const match = startTime.match(
         /^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s*(AM|PM)$/i
     );
+
     if (!match) return null;
 
     const [, day, month, year, hour, minute, second, period] = match;
+
     let hours = Number(hour);
+
     if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
     if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
 
@@ -863,7 +869,22 @@ function getExpiryDate() {
         Number(minute),
         Number(second)
     );
-    return new Date(dispatchStart.getTime() + 6 * 60 * 60 * 1000);
+
+    // Parse requiredTime (example: 6 hr 43 mins)
+    const timeMatch = requiredTime.match(
+        /(\d+)\s*hr(?:s)?\s*(?:(\d+)\s*mins?)?/i
+    );
+
+    if (!timeMatch) return null;
+
+    const requiredHours = Number(timeMatch[1]) || 0;
+    const requiredMinutes = Number(timeMatch[2]) || 0;
+
+    // Calculate dynamic expiry
+    const totalMilliseconds =
+        (requiredHours * 60 + requiredMinutes) * 60 * 1000;
+
+    return new Date(dispatchStart.getTime() + totalMilliseconds);
 }
 
 function tick() {
