@@ -727,154 +727,134 @@
             </div>
         </section>
     </main>
+<script>
+const API_BASE = "http://localhost:8086/api/records";
 
-    <script>
-        let data = {};
+let data = window.data || {};
+let mapImage = { id: null, url: null };
 
-const $ = id => document.getElementById(id);
-
-const value = key =>
-    data[key] === null || data[key] === undefined
+const $ = window.$ || (id => document.getElementById(id));
+const value = window.value || (key =>
+    data[key] === null || data[key] === undefined || data[key] === ""
         ? "—"
-        : String(data[key]);
+        : String(data[key]));
 
-const countdownStartedAt = Date.now();
-
-async function getUrlData() {
-
+async function getUrlPayload() {
     const params = new URLSearchParams(window.location.search);
-
-    // GZIP compressed data
     const compressedData = params.get("d");
 
     if (compressedData) {
-
-        // Remove any whitespace or newline characters
-        const cleanData = compressedData.trim();
-
-        // Base64 URL decode
+        const clean = compressedData.trim();
         const binary = Uint8Array.from(
             atob(
-                cleanData.replace(/-/g, "+").replace(/_/g, "/") +
-                "=".repeat((4 - cleanData.length % 4) % 4)
+                clean.replace(/-/g, "+").replace(/_/g, "/") +
+                "=".repeat((4 - (clean.length % 4)) % 4)
             ),
             c => c.charCodeAt(0)
         );
 
-        // GZIP decompress
-        const decompressedStream = new Blob([binary])
+        const decompressed = new Blob([binary])
             .stream()
             .pipeThrough(new DecompressionStream("gzip"));
 
-        const jsonText = await new Response(decompressedStream).text();
-
-        // Parse original JSON
-        const parsed = JSON.parse(jsonText);
-
-        console.log("Decompressed dispatch data:", parsed);
-        
-
-        return parsed;
+        const text = await new Response(decompressed).text();
+        return JSON.parse(text);
     }
 
-    // Support old URLs
-    const json = params.get("data") || params.get("dispatch");
-
-    if (json !== null) {
-
-        const parsed = JSON.parse(json);
-
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-            throw new Error("URL data must be a JSON object.");
-        }
-
-        return parsed;
-    }
-
-    return null;
+    const id = params.get("id");
+    return id ? { id: Number(id) } : null;
 }
 
-async function loadDispatchData() {
+function normalizeMapImage(record) {
+    if (!record || typeof record !== "object") return { id: null, url: null };
+    const img = record.mapImage;
 
-    try {
+    if (img && typeof img === "object") {
+        return { id: img.id ?? null, url: img.url ?? null };
+    }
+    if (typeof img === "string") {
+        return { id: record.mapImageId ?? null, url: img };
+    }
+    return {
+        id: record.mapImageId ?? null,
+        url: record.mapImageUrl ?? null
+    };
+}
 
-        const urlData = await getUrlData();
+async function fetchRecordById(id) {
+    const response = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, {
+        headers: { Accept: "application/json" }
+    });
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status} for record ${id}`);
+    }
+    return response.json();
+}
 
-        if (!urlData) {
-            throw new Error("No dispatch data found in URL");
+function populateInputsAndMap(record) {
+    if (!record || typeof record !== "object") return;
+
+    Object.keys(record).forEach(key => {
+        if (key === "mapImage") return;
+        const element = document.getElementById(key);
+        if (element && "value" in element) {
+            element.value = record[key] ?? "";
         }
+    });
 
-        // Populate dispatch fields
-        Object.keys(urlData).forEach(key => {
-
-            const element = document.getElementById(key);
-
-            if (element && key !== "mapImage") {
-                element.value = urlData[key] ?? "";
-            }
-
-        });
-
-        // Display Google route map
-        const mapElement = document.getElementById("routeMapImage");
-
-        if (mapElement && urlData.mapImage) {
-            mapElement.src = urlData.mapImage;
+    mapImage = normalizeMapImage(record);
+    const mapElement = $("routeMapImage");
+    if (mapElement) {
+        if (mapImage.id !== null && mapImage.id !== undefined) {
+            mapElement.dataset.mapImageId = String(mapImage.id);
+        }
+        if (mapImage.url) {
+            mapElement.src = mapImage.url;
             mapElement.style.display = "block";
         }
-
-        console.log("Dispatch data loaded successfully", urlData);
-
-    } catch (error) {
-        
     }
 }
 
+function el(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+}
 
-loadDispatchData();
+function makeRow(label, key, highlight) {
+    const row = el("div", undefined, "row");
+    row.append(el("span", label, "row-label"));
+    const text = value(key);
+    const styles = {
+        quantityInMT: " quantity",
+        withinTamilNadu: text.toLowerCase() === "yes" ? " yes" : "",
+        travellingDate: " start-time",
+        requiredTime: " expiry-time"
+    };
+    const valueNode = el(
+        "span",
+        text,
+        `row-value${text === "—" ? " empty" : ""}${highlight ? " highlight" : ""}${styles[key] || ""}`
+    );
+    row.append(valueNode);
+    return row;
+}
 
-        function el(tag, text, cls) {
-            const node = document.createElement(tag);
-            if (text !== undefined) node.textContent = text;
-            if (cls) node.className = cls;
-            return node;
-        }
-
-        function makeRow(label, key, highlight) { 
-            const row = el("div", undefined, "row");
-            row.append(el("span", label, "row-label"));
-            const text = value(key);
-            const styles = {
-                quantityInMT: " quantity",
-                withinTamilNadu: text.toLowerCase() === "yes" ? " yes" : "",
-                travellingDate: " start-time",
-                requiredTime: " expiry-time"
-            };
-            const valueNode = el("span", text || "—", `row-value${text ? "" : " empty"}${highlight ? " highlight" : ""}${styles[key] || ""}`);
-            row.append(valueNode);
-            return row;
-        }
-
-        function getExpiryDate() {
+function getExpiryDate() {
     const startTime = data.dateTimeOfDispatch;
-
     if (!startTime) return null;
 
-    // Format: 27-12-2026 02:16:37 AM
     const match = startTime.match(
         /^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s*(AM|PM)$/i
     );
-
     if (!match) return null;
 
     const [, day, month, year, hour, minute, second, period] = match;
-
     let hours = Number(hour);
-
     if (period.toUpperCase() === "PM" && hours !== 12) hours += 12;
     if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
 
-    // Local browser time
     const dispatchStart = new Date(
         Number(year),
         Number(month) - 1,
@@ -883,26 +863,25 @@ loadDispatchData();
         Number(minute),
         Number(second)
     );
-
-    // Expiry = dispatch start + 6 hours
     return new Date(dispatchStart.getTime() + 6 * 60 * 60 * 1000);
 }
 
-
 function tick() {
-    const expiry = getExpiryDate();
+    const banner = $("banner");
+    const statusEl = $("dispatch-status");
+    const expiryEl = $("expiry-text");
+    if (!banner || !statusEl || !expiryEl) return;
 
+    const expiry = getExpiryDate();
     if (!expiry || Number.isNaN(expiry.getTime())) {
-        $("dispatch-status").textContent = "Dispatch";
-        $("expiry-text").textContent = "Expiry time unavailable";
-        $("banner").classList.remove("active", "expired");
+        statusEl.textContent = "Dispatch";
+        expiryEl.textContent = "Expiry time unavailable";
+        banner.classList.remove("active", "expired");
         return;
     }
 
     const remaining = expiry.getTime() - Date.now();
-
     const seconds = Math.floor(Math.abs(remaining) / 1000);
-
     const days = Math.floor(seconds / 86400);
     const hours = Math.floor((seconds % 86400) / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
@@ -916,142 +895,151 @@ function tick() {
     ].join(" ");
 
     const active = remaining > 0;
-
-    $("banner").classList.toggle("active", active);
-    $("banner").classList.toggle("expired", !active);
-
-    $("dispatch-status").textContent =
-        active ? "Active Dispatch" : "Expired Dispatch";
-
-    $("expiry-text").textContent =
-        active ? `${countdown} left` : `Expired ${countdown} ago`;
+    banner.classList.toggle("active", active);
+    banner.classList.toggle("expired", !active);
+    statusEl.textContent = active ? "Active Dispatch" : "Expired Dispatch";
+    expiryEl.textContent = active ? `${countdown} left` : `Expired ${countdown} ago`;
 }
 
-        function render() {
-            $("banner").classList.remove("active", "expired");
-            $("slip-number").textContent = value("dispatchSlipNumber");
-            $("record-time").textContent = `🕒 Verification Checked: ${new Date().toLocaleString([], {
-                year: "numeric",
-                month: "numeric",
-                day: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: true
-            }).replace(/am|pm/i, m => m.toUpperCase())}`;
-            const summaries = [
-                ["⛰️", "Mineral Dispatched", "mineralName", "Earth", value("mineralName")],
-                ["⚖️", "Dispatched Quantity", "quantityInMT", " MT", `${Number(data.quantityInMT).toFixed(2)} MT`],
-                ["🚚", "Vehicle Number", "vehicleNumber", "", value("vehicleNumber")],
-                ["📍", "Distance & Duration", "totalDistanceInKms", "", `${value("totalDistanceInKms")} Kms (${value("requiredTime").split(" (")[0]})`]
-            ];
-            $("cards").replaceChildren(...summaries.map(([icon, label, key, suffix, display], index) => {
-                const card = el("article", undefined, "card");
-                card.append(el("span", icon, "card-icon"));
-                const copy = el("div");
-                copy.append(el("small", label));
-                copy.append(el("b", display || `${value(key)}${suffix}`, index === 1 ? "accent" : index === 2 ? "orange" : ""));
-                card.append(copy);
-                return card;
-            }));
+function render() {
+    const banner = $("banner");
+    const slipEl = $("slip-number");
+    const timeEl = $("record-time");
+    const cardsEl = $("cards");
+    const sections = $("sections");
+    if (!banner || !slipEl || !timeEl || !cardsEl || !sections) return;
 
-            const groups = [
-                ["🚚", "Vehicle & Transport Details", [
-                    ["Vehicle Registration", "vehicleNumber", true],
-                    ["Vehicle Type", "vehicleType"],
-                    ["Driver Name", "driverName"],
-                    ["Driver Phone", "driverPhoneNumber"],
-                    ["Driver License No", "driverLicenseNumber"],
-                    ["Travel Via Route", "via"],
-                    ["Dispatch Start Time", "travellingDate"],
-                    ["Dispatch Expiry Time", "requiredTime"]
-                ]],
-                ["⛰️", "Mineral & Consignee Details", [
-                    ["Mineral Name", "mineralName"],
-                    ["Dispatched Quantity (MT)", "quantityInMT"],
-                    ["Delivered To", "deliveredTo"],
-                    ["Destination Address", "destinationAddress"],
-                    ["Total Distance (Kms)", "totalDistanceInKms"],
-                    ["Within Tamil Nadu", "withinTamilNadu"]
-                ]],
-                ["📜", "Permit Credentials", [
-                    ["HSN Code", "hsnCode"],
-                    ["Bulk Permit Number", "bulkPermitNumber"],
-                    ["Dispatch Slip Number", "dispatchSlipNumber"],
-                    ["Date & Time of Dispatch", "dateTimeOfDispatch"],
-                    ["Order Reference", "orderReference"],
-                    ["Classification", "classification"],
-                    ["Lease Period", "leasePeriod"]
-                ]],
-                ["🏢", "Lessee & Mine Details", [
-                    ["Lease Name", "leaseNameAndAddress"],
-                    ["Lease ID", "leaseId"],
-                    ["Mine Code", "mineCode"],
-                    ["District", "districtName"],
-                    ["Taluk", "talukName"],
-                    ["Village", "village"],
-                    ["Survey Number", "surveyNumber"],
-                    ["Extent", "extent"],
-                    ["Head Office Address", "headOfficeAddress"],
-                    ["Branch Office Address", "branchOfficeAddress"],
-                    ["Lessee Authorized Person", "lesseeAuthorizedPersonName"],
-                    ["Driver Signature", "driverSignature"],
-                    ["Authorized Person Signature", "authorizedPersonSignature"],
-                    ["Assistant Director Signature", "assistantDirectorSignature"]
-                ]]
-            ];
+    banner.classList.remove("active", "expired");
+    slipEl.textContent = value("dispatchSlipNumber");
+    timeEl.textContent = `🕒 Verification Checked: ${new Date().toLocaleString([], {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    }).replace(/am|pm/i, m => m.toUpperCase())}`;
 
-            const sections = $("sections");
-            sections.replaceChildren(...groups.map(([icon, title, rows]) => {
-                const box = el("details");
-                const summary = el("summary");
-                summary.append(el("span", `${icon} ${title}`, "section-title"), el("span", "Click to View", "view-hint"));
-                const toggleIcon = el("span", undefined, "toggle-icon");
-                toggleIcon.setAttribute("aria-hidden", "true");
-                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("viewBox", "0 0 24 24");
-                svg.setAttribute("fill", "none");
-                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                path.setAttribute("d", "m6 9 6 6 6-6");
-                path.setAttribute("stroke", "currentColor");
-                path.setAttribute("stroke-width", "2.5");
-                path.setAttribute("stroke-linecap", "round");
-                path.setAttribute("stroke-linejoin", "round");
-                svg.append(path);
-                toggleIcon.append(svg);
-                summary.append(toggleIcon);
-                box.append(summary);
-                const list = el("div", undefined, "rows");
-                rows.forEach(([label, key, highlight]) => list.append(makeRow(label, key, highlight)));
-                box.append(list);
-                box.addEventListener("toggle", () => {
-                    if (!box.open) return;
-                    sections.querySelectorAll("details[open]").forEach(openBox => {
-                        if (openBox !== box) openBox.open = false;
-                    });
-                });
-                return box;
-            }));
-            tick();
-        }
+    const formattedQty = Number.isFinite(Number(data.quantityInMT))
+        ? `${Number(data.quantityInMT).toFixed(2)} MT`
+        : value("quantityInMT");
+    const durationPart = value("requiredTime").split(" (")[0];
 
-        try {
-            getUrlData().then(urlData => {
-    if (urlData) data = urlData;
+    const summaries = [
+        ["⛰️", "Mineral Dispatched", value("mineralName")],
+        ["⚖️", "Dispatched Quantity", formattedQty],
+        ["🚚", "Vehicle Number", value("vehicleNumber")],
+        ["📍", "Distance & Duration", `${value("totalDistanceInKms")} Kms (${durationPart})`]
+    ];
 
+    cardsEl.replaceChildren(...summaries.map(([icon, label, display], index) => {
+        const card = el("article", undefined, "card");
+        card.append(el("span", icon, "card-icon"));
+        const copy = el("div");
+        copy.append(el("small", label));
+        copy.append(el("b", display, index === 1 ? "accent" : index === 2 ? "orange" : ""));
+        card.append(copy);
+        return card;
+    }));
+
+    const groups = [
+        ["🚚", "Vehicle & Transport Details", [
+            ["Vehicle Registration", "vehicleNumber", true],
+            ["Vehicle Type", "vehicleType"],
+            ["Driver Name", "driverName"],
+            ["Driver Phone", "driverPhoneNumber"],
+            ["Driver License No", "driverLicenseNumber"],
+            ["Travel Via Route", "via"],
+            ["Dispatch Start Time", "travellingDate"],
+            ["Dispatch Expiry Time", "requiredTime"]
+        ]],
+        ["⛰️", "Mineral & Consignee Details", [
+            ["Mineral Name", "mineralName"],
+            ["Dispatched Quantity (MT)", "quantityInMT"],
+            ["Delivered To", "deliveredTo"],
+            ["Destination Address", "destinationAddress"],
+            ["Total Distance (Kms)", "totalDistanceInKms"],
+            ["Within Tamil Nadu", "withinTamilNadu"]
+        ]],
+        ["📜", "Permit Credentials", [
+            ["HSN Code", "hsnCode"],
+            ["Bulk Permit Number", "bulkPermitNumber"],
+            ["Dispatch Slip Number", "dispatchSlipNumber"],
+            ["Date & Time of Dispatch", "dateTimeOfDispatch"],
+            ["Order Reference", "orderReference"],
+            ["Classification", "classification"],
+            ["Lease Period", "leasePeriod"]
+        ]],
+        ["🏢", "Lessee & Mine Details", [
+            ["Lease Name", "leaseNameAndAddress"],
+            ["Lease ID", "leaseId"],
+            ["Mine Code", "mineCode"],
+            ["District", "districtName"],
+            ["Taluk", "talukName"],
+            ["Village", "village"],
+            ["Survey Number", "surveyNumber"],
+            ["Extent", "extent"],
+            ["Head Office Address", "headOfficeAddress"],
+            ["Branch Office Address", "branchOfficeAddress"],
+            ["Lessee Authorized Person", "lesseeAuthorizedPersonName"],
+            ["Driver Signature", "driverSignature"],
+            ["Authorized Person Signature", "authorizedPersonSignature"],
+            ["Assistant Director Signature", "assistantDirectorSignature"]
+        ]]
+    ];
+
+    sections.replaceChildren(...groups.map(([icon, title, rows]) => {
+        const box = el("details");
+        const summary = el("summary");
+        summary.append(el("span", `${icon} ${title}`, "section-title"), el("span", "Click to View", "view-hint"));
+        const list = el("div", undefined, "rows");
+        rows.forEach(([label, key, highlight]) => list.append(makeRow(label, key, highlight)));
+        box.append(summary, list);
+        box.addEventListener("toggle", () => {
+            if (!box.open) return;
+            sections.querySelectorAll("details[open]").forEach(openBox => {
+                if (openBox !== box) openBox.open = false;
+            });
+        });
+        return box;
+    }));
+
+    tick();
+}
+
+async function init() {
+    let urlPayload = null;
+    try {
+        urlPayload = await getUrlPayload();
+    } catch (err) {
+        console.error("Failed to parse URL payload:", err);
+    }
+
+    const recordId = urlPayload?.id ?? 200;
+    const urlMapImage = normalizeMapImage(urlPayload);
+
+    try {
+        const apiRecord = await fetchRecordById(recordId);
+        const apiMapImage = normalizeMapImage(apiRecord);
+        data = {
+            ...apiRecord,
+            id: apiRecord.id ?? recordId,
+            mapImage: {
+                id: urlMapImage.id ?? apiMapImage.id,
+                url: urlMapImage.url ?? apiMapImage.url
+            }
+        };
+    } catch (err) {
+        console.error("Failed to load dispatch record from localhost:8086:", err);
+        data = { id: recordId, mapImage: urlMapImage };
+    }
+
+    populateInputsAndMap(data);
     render();
     setInterval(tick, 1000);
+}
 
-}).catch(error => {
-   
-});
-            if (urlData) data = { ...data, ...urlData };
-        } catch (error) {
-            data = {};
-           
-        }
-        render();
-        setInterval(tick, 1000);
-    </script>
+init();
+</script>
 </body>
-
 </html>
